@@ -64,7 +64,7 @@ auto run() -> int {
     return 1;
   }
 
-  SDL_Window *window = SDL_CreateWindow("Toy UI", 600, 400, SDL_WINDOW_RESIZABLE);
+  SDL_Window *window = SDL_CreateWindow("SDL C++ Template", 600, 400, SDL_WINDOW_RESIZABLE);
   if (!window) {
     spdlog::error("Failed to create window: {}", SDL_GetError());
     return 1;
