@@ -70,6 +70,8 @@ auto run() -> int {
     return 1;
   }
 
+  SDL_RaiseWindow(window);
+
   SDL_Surface *surface = SDL_GetWindowSurface(window);
   if (!surface) {
     spdlog::error("Failed to get window surface: {}", SDL_GetError());
