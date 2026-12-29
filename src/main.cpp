@@ -44,6 +44,7 @@ auto run() -> int {
       case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN: return "SDL_EVENT_WINDOW_LEAVE_FULLSCREEN";
       case SDL_EVENT_WINDOW_DESTROYED: return "SDL_EVENT_WINDOW_DESTROYED";
       default:
+        buffer.clear();
         std::format_to(std::back_inserter(buffer), "0x{:X}", event_type);
         return buffer;
     }
