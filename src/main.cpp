@@ -4,18 +4,18 @@
 #include <SDL3/SDL.h>
 
 
-static bool set_logging_level(const std::string &level_name) {
-  auto level = magic_enum::enum_cast<spdlog::level>(level_name);
-  if (level.has_value()) {
-    spdlog::set_level(level.value());
-    return true;
+namespace {
+
+  bool SetLoggingLevel(const std::string &level_name) {
+    auto level = magic_enum::enum_cast<spdlog::level>(level_name);
+    if (level.has_value()) {
+      spdlog::set_level(level.value());
+      return true;
+    }
+    return false;
   }
-  return false;
-}
 
-
-auto run() -> int {
-  auto eventName = [](Uint32 event_type) -> std::string_view {
+  auto eventName(Uint32 event_type) -> std::string_view {
     static std::string buffer;
     switch (event_type) {
       case SDL_EVENT_QUIT: return "SDL_EVENT_QUIT";
@@ -60,17 +60,20 @@ auto run() -> int {
         std::format_to(std::back_inserter(buffer), "0x{:X}", event_type);
         return buffer;
     }
-  };
+  }
 
-  auto fillWithNoise = [](SDL_Surface *surface) -> void {
+  auto FillWithNoise(SDL_Surface *surface) -> void {
     for (int y = 0; y < surface->h; y++) {
       for (int x = 0; x < surface->w; x++) {
         const auto val = SDL_rand(256);
         SDL_WriteSurfacePixel(surface, x, y, val, val, val, 255);
       }
     }
-  };
+  }
 
+}
+
+auto Run() -> int {
   if (!SDL_Init(SDL_INIT_VIDEO)) {
     spdlog::error("Failed to initialize SDL: {}", SDL_GetError());
     return 1;
@@ -154,7 +157,7 @@ auto run() -> int {
 
     if (redraw) {
       // update
-      fillWithNoise(surface);
+      FillWithNoise(surface);
       SDL_UpdateWindowSurface(window);
       redraw = false;
     }
@@ -190,7 +193,7 @@ auto main(int argc, char *argv[]) -> int {
   }
 
   const std::string level = program.get("--log-level");
-  if (!set_logging_level(level)) {
+  if (!SetLoggingLevel(level)) {
     std::cerr << fmt::format("Invalid argument \"{}\" - allowed options: "
                              "{{trace, debug, info, warn, err, critical, off}}",
                              level)
@@ -199,7 +202,7 @@ auto main(int argc, char *argv[]) -> int {
     return 1;
   }
 
-  int result = run();
+  int result = Run();
 
   spdlog::info("Exiting.");
 
